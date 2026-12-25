@@ -12,6 +12,17 @@
 - `rabbitx`: RabbitMQ broker for queue consumers and the outbox relay. Quorum queues per group, publisher confirms, unroutable messages fail instead of being dropped, redelivery with backoff, rejection to a dead-letter exchange after `MaxDeliver`, reconnection.
 - `pubsubx`: Google Cloud Pub/Sub broker for queue consumers and the outbox relay. A subscription per group, optional ordering by key, optional creation of topics and subscriptions with a retry policy and a dead-letter topic.
 
+### Fixed
+
+- `kafkax`: publishing to a topic that does not exist yet, including the dead-letter topic, failed with `UNKNOWN_TOPIC_OR_PARTITION` even on a cluster that creates topics on first use; a missing dead-letter topic held its partition forever. The broker now asks the cluster to create it.
+- `kafkax`: a message whose handler finished just before shutdown was not committed and was delivered again.
+- `sqsx`: a payload that is not text SQS accepts (protobuf, any binary) was refused; it now travels base64-encoded.
+- `sqsx`: a message without an ID was refused by a FIFO queue without content-based deduplication; it is now deduplicated by its payload.
+
+### Tests
+
+- `kafkax/integration` runs against a real Kafka cluster when `KAKAROT_TEST_KAFKA` is set, and `sqsx/integration` against LocalStack or Amazon SQS when `KAKAROT_TEST_SQS` is set. CI runs both against containers. The Kafka tests have run against Apache Kafka 4.1; the SQS tests have run against LocalStack only, not yet against Amazon SQS itself.
+
 ## v0.1.0
 
 The first release.
